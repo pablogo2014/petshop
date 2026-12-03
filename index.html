@@ -5,51 +5,59 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#176b52">
 <title>PetShop Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--g:#176b52;--g2:#e9f5ef;--ink:#1d2925;--mu:#718078;--ln:#e4ebe7;--bg:#f5f8f6;--red:#b94343;--am:#a66b12}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-button,input,select{font:inherit}button{cursor:pointer}[hidden]{display:none!important}
-header{background:#fff;border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:5;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
-header b{font-size:17px}nav{display:flex;gap:6px;flex-wrap:wrap}
-nav button{border:0;background:none;padding:9px 13px;border-radius:9px;color:#59675f;font-weight:600}
-nav button.on{background:var(--g2);color:var(--g)}
-main{max-width:1050px;margin:auto;padding:18px 14px 60px}
-h1{font-size:23px;margin:0 0 4px}.m{color:var(--mu)}small,.sm{font-size:12px}
-.card{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:16px;margin-bottom:14px}
-.b{border:1px solid var(--ln);background:#fff;padding:10px 14px;border-radius:9px;font-weight:600;color:var(--ink)}
-.b.p{background:var(--g);border-color:var(--g);color:#fff}.b.r{color:var(--red)}.b.sm{padding:6px 10px;font-size:13px}
-input,select{width:100%;padding:10px;border:1px solid #d5dfd9;border-radius:8px;background:#fff;color:var(--ink)}
-input:focus,select:focus{outline:2px solid #b7dfcc;border-color:var(--g)}
-label{display:grid;gap:4px;font-size:13px;font-weight:600;color:#46544c;margin-bottom:10px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.two{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.stats .card{margin:0}
-.stats b{display:block;font-size:22px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-.tile{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:8px;text-align:left}
-.tile:hover{border-color:var(--g)}.tile img,.ph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--g2);display:grid;place-items:center;font-size:30px}
-.tile b{display:block;margin-top:6px;font-size:13px;line-height:1.25}
-.pc{display:flex;gap:12px;align-items:flex-start}.pc img,.pc .ph{width:64px;height:64px;flex:none}.pc>div{flex:1;min-width:0}
-.pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;background:var(--g2);color:var(--g)}.pill.low{background:#fff3df;color:var(--am)}.pill.x{background:#fbe9e9;color:var(--red)}
-.row{border:1px solid var(--ln);border-radius:10px;padding:10px;margin-bottom:10px;background:#fbfcfb}
-.line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--ln)}
-.cl{display:grid;grid-template-columns:1fr 70px 90px 28px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}
-.cl input{padding:7px}.tot{font-size:24px;font-weight:750;margin:8px 0}
-.modal{position:fixed;inset:0;background:#14231dcc;display:none;align-items:flex-start;justify-content:center;padding:14px;z-index:20;overflow:auto}
-.modal.open{display:flex}.box{background:#fff;border-radius:14px;width:min(620px,100%);padding:18px;margin:auto}
-.box h2{margin:0 0 12px;font-size:19px}.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
-.note{background:#fff8e6;border:1px solid #f1deaa;border-radius:9px;padding:9px 12px;font-size:13px;margin-bottom:12px}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2925;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;display:none;max-width:90%}
+:root{--bo:#1f4a38;--mo:#5d7c4a;--ti:#9a5b34;--pa:#eceee3;--ink:#1c2a22;--gr:#667569;--ln:#d9dfd0;--red:#a8402f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--pa);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;padding-bottom:96px}
+h1,h2,h3,.big,nav button,.tile b,.ph,header b{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+header{padding:16px 18px 2px}header b{font-size:21px;font-weight:800;color:var(--bo)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#fff;border-top:1px solid var(--ln);display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr;gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{border:0;background:none;padding:13px 4px;border-radius:14px;color:var(--gr);font-weight:700;font-size:15px}
+nav button.on{color:var(--bo);background:#e3ebd9}nav button.go{background:var(--ti);color:#fff;font-size:16px}nav button.go.on{background:var(--bo)}
+main{max-width:1000px;margin:auto;padding:10px 16px 20px}
+h1{font-size:28px;margin:6px 0;letter-spacing:-.5px}h2{font-size:19px;margin:0 0 10px}
+.m{color:var(--gr)}small,.sm{font-size:13px}
+.card{background:#fff;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 1px 0 var(--ln)}
+.hero{background:var(--bo);color:#fff;border-radius:22px;padding:22px;margin:12px 0 14px}.hero small{opacity:.8}.hero .b{margin-top:16px}
+.big{font-size:44px;font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin:4px 0 6px}
+.b{border:1.5px solid var(--ln);background:#fff;padding:12px 18px;border-radius:12px;font-weight:700;color:var(--ink)}
+.b.p,.b.go{background:var(--ti);border-color:var(--ti);color:#fff}.b.r{color:var(--red)}.b.sm{padding:7px 12px;font-size:14px}
+input,select{width:100%;padding:12px;border:1.5px solid var(--ln);border-radius:11px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:3px solid #c7d9b8;border-color:var(--mo)}
+label{display:grid;gap:5px;font-size:14px;font-weight:700;color:#3d4d43;margin-bottom:11px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.two{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.stats .card{margin:0}.stats b{display:block;font:800 22px "Bricolage Grotesque",system-ui}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{background:#fff;border:0;border-radius:18px;padding:0 0 12px;text-align:left;overflow:hidden;box-shadow:0 1px 0 var(--ln)}
+.tile img,.ph{width:100%;aspect-ratio:1;object-fit:cover;background:#dfe8d3;display:grid;place-items:center;font-size:44px;font-weight:800;color:var(--mo)}
+.tile b,.tile small,.tile .pr{display:block;padding:0 12px}.tile b{margin-top:10px;font-size:15px;line-height:1.2}.tile .pr{color:var(--ti);font-weight:800;margin-top:4px}
+.pc{display:flex;gap:14px;align-items:flex-start}.pc img,.pc .ph{width:92px;height:92px;flex:none;border-radius:14px;aspect-ratio:auto;font-size:34px}.pc>div{flex:1;min-width:0}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:13px;font-weight:700;background:#e3ebd9;color:var(--bo)}.pill.low{background:#f6e6d6;color:var(--ti)}.pill.x{background:#f6dcd6;color:var(--red)}
+.row{border:1.5px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:10px}
+.line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln)}
+.cl{display:grid;grid-template-columns:1fr 72px 92px 30px;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln)}.cl input{padding:8px}
+.tot{font:800 30px "Bricolage Grotesque",system-ui;margin:10px 0}
+.modal{position:fixed;inset:0;background:#10241bcc;display:none;align-items:flex-start;justify-content:center;padding:14px;z-index:20;overflow:auto}
+.modal.open{display:flex}.box{background:#fff;border-radius:20px;width:min(620px,100%);padding:20px;margin:auto}.box h2{font-size:22px}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.note{background:#f6ecd9;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;z-index:30;display:none;max-width:90%}
 #gate{max-width:420px;margin:8vh auto;padding:0 14px}
 @media(max-width:760px){.two{grid-template-columns:1fr}#cartbox{order:-1}.stats{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){body{padding:0 0 0 220px}header{position:fixed;top:0;left:0;width:220px;padding:26px 24px;z-index:10}
+nav{top:0;right:auto;width:220px;grid-template-columns:1fr;align-content:start;border-top:0;border-right:1px solid var(--ln);padding:90px 14px}nav button{text-align:left;padding:14px 16px}#toast{bottom:24px}}
 </style>
 </head>
 <body>
 <div id="gate"></div>
 <div id="shell" hidden>
-  <header><b>🐾 PetShop Manager</b>
+  <header><b>Petshop Dingos</b>
     <nav>
-      <button data-p="home">Inicio</button><button data-p="sell">Vender</button>
-      <button data-p="prod">Productos</button><button data-p="hist">Ventas</button>
+      <button data-p="home">Inicio</button><button data-p="prod">Productos</button>
+      <button data-p="sell" class="go">Vender</button><button data-p="hist">Ventas</button>
     </nav>
   </header>
   <main id="main"></main>
@@ -118,24 +126,22 @@ function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===page));
   ({home:Home,sell:Sell,prod:Prods,hist:()=>Hist()})[page]();
 }
-const photo=p=>p.photo_url?`<img src="${esc(p.photo_url)}" alt="" loading="lazy">`:`<div class="ph">🐾</div>`;
+const photo=p=>p.photo_url?`<img src="${esc(p.photo_url)}" alt="" loading="lazy">`:`<div class="ph">${esc((p.name||'?')[0].toUpperCase())}</div>`;
+const fromPrice=p=>p.presentations.length?Math.min(...p.presentations.map(r=>+r.price)):+p.loose_price_kg;
 
 /* ---------- Inicio ---------- */
 async function Home(){
   $('#main').innerHTML='<p class="m">Cargando…</p>';
   const{data}=await sb.from('sales').select('total,cost_total').eq('sale_date',today()).eq('status','ok');
   const s=data||[],low=[];
-  P.forEach(p=>p.presentations.forEach(r=>{if(+r.stock<=+r.min_stock)low.push(`<div class="line"><span>${esc(p.name)} · ${esc(r.label)}</span><span class="pill low">${num(r.stock)} en stock</span></div>`)}));
-  const q=(LS('cola')||[]).length,lb=LS('lastBackup'),old=!lb||(Date.now()-new Date(lb))/864e5>7;
-  $('#main').innerHTML=`<h1>Hoy</h1><p class="m">${new Date().toLocaleDateString('es-UY',{weekday:'long',day:'numeric',month:'long',timeZone:'America/Montevideo'})}</p>
+  P.forEach(p=>p.presentations.forEach(r=>{if(+r.stock<=+r.min_stock)low.push(`<div class="line"><span>${esc(p.name)} <small class="m">${esc(r.label)}</small></span><span class="pill low">quedan ${num(r.stock)}</span></div>`)}));
+  const q=(LS('cola')||[]).length,lb=LS('lastBackup'),old=!lb||(Date.now()-new Date(lb))/864e5>7,t=sum(s,'total');
+  $('#main').innerHTML=`<p class="m" style="margin:8px 0 0">${new Date().toLocaleDateString('es-UY',{weekday:'long',day:'numeric',month:'long',timeZone:'America/Montevideo'})}</p>
+  <section class="hero"><small>Vendido hoy</small><div class="big">${money(t)}</div><div>${s.length} venta${s.length===1?'':'s'} · ganancia estimada ${money(t-sum(s,'cost_total'))}</div><button class="b go" onclick="page='sell';render()">Nueva venta</button></section>
   ${q?`<div class="note">Hay ${q} venta(s) guardadas en este aparato esperando internet.</div>`:''}
-  ${old?`<div class="note">Hace más de una semana que no descargas una copia de seguridad. <button class="b sm" onclick="backup()">Descargar copia</button></div>`:''}
-  <div class="stats"><div class="card"><small class="m">Ventas de hoy</small><b>${money(sum(s,'total'))}</b></div>
-  <div class="card"><small class="m">Operaciones</small><b>${s.length}</b></div>
-  <div class="card"><small class="m">Ganancia estimada</small><b>${money(sum(s,'total')-sum(s,'cost_total'))}</b></div></div>
-  <button class="b p" onclick="page='sell';render()">＋ Nueva venta</button>
-  <div class="card" style="margin-top:14px"><h2 style="margin:0 0 8px;font-size:16px">Stock bajo</h2>${low.join('')||'<p class="m">Todo en orden.</p>'}</div>
-  <p><button class="b sm" onclick="backup()">Descargar copia de seguridad</button> <button class="b sm" onclick="logout()">Salir</button></p>`;
+  <div class="card"><h2>Para reponer</h2>${low.join('')||'<p class="m">Nada que reponer por ahora.</p>'}</div>
+  ${old?`<div class="note">Hace más de una semana que no descargas una copia de seguridad.</div>`:''}
+  <p><button class="b sm" onclick="backup()">Copia de seguridad</button> <button class="b sm" onclick="logout()">Salir</button></p>`;
 }
 async function backup(){
   const o={};for(const t of['products','presentations','sales','sale_items'])o[t]=(await sb.from(t).select('*')).data;
@@ -179,7 +185,7 @@ function showProduct(){
     <button class="b sm r" onclick="delPres(${i})">Quitar</button></div>`}).join('');
   openM(`<h2>${f.isNew?'Nuevo producto':'Editar producto'}</h2>
   ${draftNote?`<div class="note">Recuperé lo que habías escrito. <button class="b sm" onclick="dropDraft()">Descartar</button></div>`:''}
-  <div class="pc" style="margin-bottom:10px">${f.photo_url?`<img src="${esc(f.photo_url)}" alt="">`:'<div class="ph">🐾</div>'}<div><label>Foto<input type="file" accept="image/*" onchange="pickPhoto(this)"></label></div></div>
+  <div class="pc" style="margin-bottom:10px">${f.photo_url?`<img src="${esc(f.photo_url)}" alt="">`:'<div class="ph">+</div>'}<div><label>Foto<input type="file" accept="image/*" onchange="pickPhoto(this)"></label></div></div>
   <div class="g2">${fi('Nombre','data-k="name" value="'+esc(f.name)+'"')}${fi('Marca','data-k="brand" value="'+esc(f.brand)+'"')}</div>
   <label>Categoría<select data-k="category">${CATS.map(c=>`<option ${c===f.category?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="width:auto" data-k="loose" ${f.loose?'checked':''}> Se vende suelto, por kilo</label>
@@ -220,7 +226,7 @@ function Sell(){
 }
 function sellList(){
   const q=($('#sq')?.value||'').toLowerCase();
-  $('#sl').innerHTML=P.filter(p=>(p.name+' '+p.brand).toLowerCase().includes(q)).map(p=>`<button class="tile" onclick="pick('${p.id}')">${photo(p)}<b>${esc(p.name)}</b><small class="m">${esc(p.brand)}</small></button>`).join('')||'<p class="m">Sin resultados.</p>';
+  $('#sl').innerHTML=P.filter(p=>(p.name+' '+p.brand).toLowerCase().includes(q)).map(p=>`<button class="tile" onclick="pick('${p.id}')">${photo(p)}<b>${esc(p.name)}</b><small class="m">${esc(p.brand)}</small><span class="pr">${p.presentations.length>1?'desde ':''}${money(fromPrice(p))}</span></button>`).join('')||'<p class="m">Sin resultados.</p>';
 }
 function pick(id){
   const p=P.find(x=>x.id===id);
