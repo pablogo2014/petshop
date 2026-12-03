@@ -14,7 +14,7 @@ body{margin:0;background:var(--pa);color:var(--ink);font:16px/1.45 Figtree,syste
 h1,h2,h3,.big,nav button,.tile b,.ph,header b{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif}
 button,input,select{font:inherit}button{cursor:pointer}
 header{padding:16px 18px 2px}header b{font-size:21px;font-weight:800;color:var(--bo)}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#fff;border-top:1px solid var(--ln);display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr;gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#fff;border-top:1px solid var(--ln);display:grid;grid-template-columns:1fr 1.1fr 1.2fr 1fr 1fr 1fr;gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
 nav button{border:0;background:none;padding:13px 4px;border-radius:14px;color:var(--gr);font-weight:700;font-size:15px}
 nav button.on{color:var(--bo);background:#e3ebd9}nav button.go{background:var(--ti);color:#fff;font-size:16px}nav button.go.on{background:var(--bo)}
 main{max-width:1000px;margin:auto;padding:10px 16px 20px}
@@ -46,7 +46,7 @@ label{display:grid;gap:5px;font-size:14px;font-weight:700;color:#3d4d43;margin-b
 .note{background:#f6ecd9;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
 #toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;z-index:30;display:none;max-width:90%}
 #gate{max-width:420px;margin:8vh auto;padding:0 14px}
-@media(max-width:760px){.two{grid-template-columns:1fr}#cartbox{order:-1}.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){nav button{font-size:12px;padding:12px 2px}.two{grid-template-columns:1fr}#cartbox{order:-1}.stats{grid-template-columns:1fr 1fr}}
 @media(min-width:900px){body{padding:0 0 0 220px}header{position:fixed;top:0;left:0;width:220px;padding:26px 24px;z-index:10}
 nav{top:0;right:auto;width:220px;grid-template-columns:1fr;align-content:start;border-top:0;border-right:1px solid var(--ln);padding:90px 14px}nav button{text-align:left;padding:14px 16px}#toast{bottom:24px}}
 </style>
@@ -57,7 +57,7 @@ nav{top:0;right:auto;width:220px;grid-template-columns:1fr;align-content:start;b
   <header><b>Petshop Dingos</b>
     <nav>
       <button data-p="home">Inicio</button><button data-p="prod">Productos</button>
-      <button data-p="sell" class="go">Vender</button><button data-p="hist">Ventas</button>
+      <button data-p="sell" class="go">Vender</button><button data-p="hist">Ventas</button><button data-p="cust">Clientes</button><button data-p="cash">Caja</button>
     </nav>
   </header>
   <main id="main"></main>
@@ -75,8 +75,8 @@ const num=n=>(+n||0).toLocaleString('es-UY',{maximumFractionDigits:3});
 const sum=(a,k)=>a.reduce((x,y)=>x+(+y[k]||0),0);
 const LS=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(k)||'null'):localStorage.setItem(k,JSON.stringify(v));
 const CATS=['Alimento para perros','Alimento para gatos','Alimento para aves','Alimento para peces','Snacks y golosinas','Piedras sanitarias','Juguetes','Correas y collares','Camas y cuchas','Higiene y cuidado','Accesorios','Otros'];
-const PAY=['Efectivo','Transferencia','Tarjeta'];
-let sb,P=[],page='home',cart=[],CS={customer:'',payment:'Efectivo',discount:0},F=null,draftNote=false;
+const PAY=['Efectivo','Transferencia','Débito','Crédito','Fiado'];
+let CU=[],DEBT={},sb,P=[],page='home',cart=[],CS={customer_id:'',payment:'Efectivo',discount:0},F=null,draftNote=false;
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3200)}
 
 /* ---------- Entrada ---------- */
@@ -115,6 +115,7 @@ async function load(){
   const{data,error}=await sb.from('products').select('*,presentations(*)').eq('active',true).order('name');
   if(error){P=LS('cache')||[];toast('Sin conexión: se muestran los últimos datos guardados')}
   else{P=data;P.forEach(p=>p.presentations.sort((a,b)=>a.price-b.price));LS('cache',P)}
+  const c=await sb.from('customers').select('*').eq('active',true).order('name');if(c.error)CU=LS('cu')||[];else{CU=c.data;LS('cu',CU)}
 }
 async function flush(){
   const q=LS('cola')||[];if(!q.length||!sb)return;const rest=[];
@@ -124,7 +125,7 @@ async function flush(){
 addEventListener('online',flush);
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===page));
-  ({home:Home,sell:Sell,prod:Prods,hist:()=>Hist()})[page]();
+  ({home:Home,sell:Sell,prod:Prods,hist:()=>Hist(),cust:Custs,cash:()=>Cash()})[page]();
 }
 const photo=p=>p.photo_url?`<img src="${esc(p.photo_url)}" alt="" loading="lazy">`:`<div class="ph">${esc((p.name||'?')[0].toUpperCase())}</div>`;
 const fromPrice=p=>p.presentations.length?Math.min(...p.presentations.map(r=>+r.price)):+p.loose_price_kg;
@@ -241,25 +242,31 @@ function addPres(pid,rid){const p=P.find(x=>x.id===pid),r=p.presentations.find(x
 function addLoose(pid){const p=P.find(x=>x.id===pid),c=cart.find(i=>i.kind==='suelto'&&i.product_id===pid);
   if(c)c.qty++;else cart.push({product_id:pid,presentation_id:'',name:p.name+' · suelto (kg)',kind:'suelto',qty:1,price:+p.loose_price_kg,cost:costKg(p)});closeM();cartView()}
 const sub=()=>cart.reduce((a,i)=>a+i.qty*i.price,0);
-function totals(){const t=Math.max(0,sub()-(+CS.discount||0));if($('#tot'))$('#tot').textContent=money(t)}
+function totals(){const t=Math.max(0,sub()-(+CS.discount||0));if($('#tot'))$('#tot').textContent=money(t);
+  const c=CS.payment==='Débito'||CS.payment==='Crédito'?CARD()[CS.payment]:null;if($('#neto'))$('#neto').textContent=c?'Comisión '+money(t*c.pct/100)+' · te llegan '+money(t-t*c.pct/100):CS.payment==='Fiado'?'Queda como deuda del cliente':''}
+const CARD=()=>LS('card')||{Débito:{pct:0,days:1},Crédito:{pct:0,days:30}};
+const setCard=(k,v)=>{const c=CARD();c[CS.payment][k]=+v||0;LS('card',c);totals()};
+const addDays=n=>new Date(Date.now()+n*864e5).toLocaleDateString('en-CA',{timeZone:'America/Montevideo'});
 function cartIn(i,k,v){cart[i][k]=+v||0;totals()}
 function cartView(){
   $('#cartbox').innerHTML=`<h2 style="margin:0 0 8px;font-size:17px">Venta actual</h2>`+
   (cart.map((i,n)=>`<div class="cl"><span>${esc(i.name)}</span><input type="number" step="${i.kind==='suelto'?'0.001':'1'}" value="${i.qty}" oninput="cartIn(${n},'qty',this.value)" aria-label="Cantidad"><input type="number" step="0.01" value="${i.price}" oninput="cartIn(${n},'price',this.value)" aria-label="Precio"><button class="b sm r" onclick="cart.splice(${n},1);cartView()">✕</button></div>`).join('')||'<p class="m">Toca un producto para agregarlo.</p>')+
   `<div class="g2" style="margin-top:10px"><label>Descuento ($)<input type="number" step="0.01" value="${CS.discount}" oninput="CS.discount=this.value;totals()"></label>
-  <label>Pago<select onchange="CS.payment=this.value">${PAY.map(x=>`<option ${x===CS.payment?'selected':''}>${x}</option>`).join('')}</select></label></div>
-  <label>Cliente (opcional)<input value="${esc(CS.customer)}" oninput="CS.customer=this.value"></label>
+  <label>Pago<select onchange="CS.payment=this.value;cartView()">${PAY.map(x=>`<option ${x===CS.payment?'selected':''}>${x}</option>`).join('')}</select></label></div>
+  <label>Cliente${CS.payment==='Fiado'?' (obligatorio)':''}<select onchange="CS.customer_id=this.value"><option value="">Mostrador</option>${CU.map(c=>`<option value="${c.id}" ${c.id===CS.customer_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></label><button class="b sm" onclick="newCust(1)">＋ Cliente nuevo</button>
+  ${CS.payment==='Débito'||CS.payment==='Crédito'?`<div class="g2" style="margin-top:10px"><label>Comisión %<input type="number" step="0.01" value="${CARD()[CS.payment].pct}" oninput="setCard('pct',this.value)"></label><label>Se acredita en (días)<input type="number" value="${CARD()[CS.payment].days}" oninput="setCard('days',this.value)"></label></div>`:''}
+  <div class="m sm" id="neto"></div>
   <div class="tot" id="tot"></div><button class="b p" style="width:100%" onclick="cobrar()">Cobrar</button>`;totals();
 }
 function stockOf(i){const p=P.find(x=>x.id===i.product_id);if(!p)return 1e9;return i.kind==='suelto'?+p.loose_stock_kg:+(p.presentations.find(r=>r.id===i.presentation_id)?.stock||0)}
 async function cobrar(){
   if(!cart.length)return toast('El carrito está vacío');
   if(cart.some(i=>stockOf(i)<i.qty)&&!confirm('Algún producto tiene menos stock del que vendes. ¿Vender igual?'))return;
-  const disc=+CS.discount||0,p={id:uid(),date:today(),customer:CS.customer,payment:CS.payment,discount:disc,total:Math.max(0,sub()-disc),
+  if(CS.payment==='Fiado'&&!CS.customer_id)return toast('Para vender fiado elige un cliente');const disc=+CS.discount||0,tt=Math.max(0,sub()-disc),card=CS.payment==='Débito'||CS.payment==='Crédito',cc=card?CARD()[CS.payment]:null,cu=CU.find(c=>c.id===CS.customer_id),p={id:uid(),date:today(),customer:cu?cu.name:'',customer_id:CS.customer_id,payment:CS.payment,discount:disc,total:tt,fee:card?tt*cc.pct/100:0,fee_pct:card?+cc.pct:0,credit_date:card?addDays(+cc.days):'',settled:!(card||CS.payment==='Fiado'),
     cost:cart.reduce((a,i)=>a+i.qty*i.cost,0),items:cart.map(i=>({product_id:i.product_id,presentation_id:i.presentation_id,name:i.name,kind:i.kind,qty:i.qty,price:i.price,cost:i.cost}))};
   try{const{error}=await sb.rpc('create_sale',{p});if(error)throw error;toast('Venta guardada ✓')}
   catch(e){if(!navigator.onLine||/fetch|network/i.test(e.message||'')){LS('cola',[...(LS('cola')||[]),p]);toast('Sin internet: venta guardada en este aparato')}else return toast('Error: '+e.message)}
-  cart=[];CS={customer:'',payment:'Efectivo',discount:0};await load();Sell();
+  cart=[];CS={customer_id:'',payment:'Efectivo',discount:0};await load();Sell();
 }
 
 /* ---------- Historial ---------- */
@@ -273,11 +280,70 @@ async function Hist(d=today()){
   (data.map(s=>`<div class="card"><div class="line" style="border:0"><b>${new Date(s.created_at).toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit',timeZone:'America/Montevideo'})} · ${esc(s.customer||'Mostrador')}</b>
   <span>${s.status==='ok'?`<span class="pill">${esc(s.payment)}</span>`:'<span class="pill x">Anulada</span>'} <b>${money(s.total)}</b></span></div>
   ${s.sale_items.map(i=>`<div class="m sm">${num(i.qty)} × ${esc(i.name)} — ${money(i.unit_price)}</div>`).join('')}
-  ${s.discount>0?`<div class="m sm">Descuento: ${money(s.discount)}</div>`:''}
+  ${s.fee>0?`<div class="m sm">Comisión de tarjeta: ${money(s.fee)}</div>`:''}${s.discount>0?`<div class="m sm">Descuento: ${money(s.discount)}</div>`:''}
   ${s.status==='ok'?`<div class="acts"><button class="b sm r" onclick="voidSale('${s.id}','${d}')">Anular</button></div>`:''}</div>`).join('')||'<p class="m">No hay ventas en esta fecha.</p>');
 }
 async function voidSale(id,d){if(!confirm('¿Anular esta venta? Se devuelve el stock.'))return;
   const{error}=await sb.rpc('void_sale',{sid:id});if(error)return toast(error.message);await load();Hist(d);toast('Venta anulada ✓')}
+
+/* ---------- Etapa 2: Clientes, fiados, caja ---------- */
+const dv=(f,k)=>(LS('dd:'+f)||{})[k]||'';
+const ff=(f,k,l,t='text',x='')=>`<label>${l}<input id="${f}_${k}" data-f="${f}" data-d="${k}" type="${t}" ${x} value="${esc(dv(f,k))}"></label>`;
+const gv=(f,k)=>$('#'+f+'_'+k).value;
+$('#modal').addEventListener('input',e=>{const t=e.target;if(t.dataset.d){const k='dd:'+t.dataset.f,o=LS(k)||{};o[t.dataset.d]=t.value;LS(k,o)}});
+const sel=(id,a)=>`<select id="${id}">${a.map(x=>`<option>${x}</option>`).join('')}</select>`;
+async function Custs(){
+  $('#main').innerHTML='<p class="m">Cargando…</p>';
+  const[a,b]=await Promise.all([sb.from('sales').select('customer_id,total').eq('payment','Fiado').eq('status','ok'),sb.from('payments').select('customer_id,amount')]);
+  DEBT={};(a.data||[]).forEach(x=>DEBT[x.customer_id]=(DEBT[x.customer_id]||0)+ +x.total);(b.data||[]).forEach(x=>DEBT[x.customer_id]=(DEBT[x.customer_id]||0)-x.amount);
+  $('#main').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h1>Clientes</h1><button class="b p" onclick="newCust()">＋ Nuevo</button></div>
+  <div class="note">Deuda total en fiados: <b>${money(Object.values(DEBT).reduce((x,y)=>x+Math.max(0,y),0))}</b></div>`+
+  (CU.map(c=>`<div class="card line" style="margin-bottom:10px"><div><b>${esc(c.name)}</b><br><small class="m">${esc(c.phone)}</small></div><div style="text-align:right">${(DEBT[c.id]||0)>0.5?`<span class="pill low">Debe ${money(DEBT[c.id])}</span>`:'<span class="pill">Al día</span>'}<br><button class="b sm" style="margin-top:6px" onclick="custView('${c.id}')">Abrir</button></div></div>`).join('')||'<p class="m">Todavía no hay clientes.</p>');
+}
+function newCust(fromSell,id){
+  const c=CU.find(x=>x.id===id),f='c_'+(id||'new');
+  if(c&&!LS('dd:'+f))LS('dd:'+f,{name:c.name,phone:c.phone,note:c.note});
+  openM(`<h2>${c?'Editar cliente':'Nuevo cliente'}</h2>${LS('dd:'+f)&&!c?'<div class="note">Recuperé lo que habías escrito.</div>':''}${ff(f,'name','Nombre')}${ff(f,'phone','Teléfono (WhatsApp)','tel')}${ff(f,'note','Nota')}
+  <div class="acts"><button class="b" onclick="closeM()">Cerrar (queda borrador)</button><button class="b p" onclick="saveCust(${fromSell?1:0},'${id||''}')">Guardar</button></div>`);
+}
+async function saveCust(fromSell,id){
+  const f='c_'+(id||'new'),name=gv(f,'name').trim();if(!name)return toast('Falta el nombre');
+  const row={id:id||uid(),name,phone:gv(f,'phone'),note:gv(f,'note')},{error}=await sb.from('customers').upsert(row);if(error)return toast(error.message);
+  localStorage.removeItem('dd:'+f);if(fromSell)CS.customer_id=row.id;closeM();await load();fromSell?cartView():Custs();toast('Guardado ✓');
+}
+async function custView(id){
+  const c=CU.find(x=>x.id===id),[a,b]=await Promise.all([sb.from('sales').select('sale_date,total').eq('customer_id',id).eq('payment','Fiado').eq('status','ok'),sb.from('payments').select('pay_date,amount,method').eq('customer_id',id)]);
+  const h=[...(a.data||[]).map(x=>({d:x.sale_date,t:'Fiado',v:+x.total})),...(b.data||[]).map(x=>({d:x.pay_date,t:'Pago ('+x.method+')',v:-x.amount}))].sort((x,y)=>y.d.localeCompare(x.d));
+  const debt=h.reduce((x,y)=>x+y.v,0);let n=(c.phone||'').replace(/\D/g,'');if(n.startsWith('0'))n='598'+n.slice(1);
+  const msg=encodeURIComponent(`Hola ${c.name}! Te escribo de la tienda: tienes un saldo pendiente de ${money(debt)}. ¡Gracias!`),f='pay_'+id;
+  openM(`<h2>${esc(c.name)}</h2><p class="m">${esc(c.phone)} ${esc(c.note)}</p><div class="hero" style="margin:0 0 12px"><small>Debe</small><div class="big">${money(Math.max(0,debt))}</div></div>
+  <div class="g2">${ff(f,'amount','Registrar pago ($)','number','step="0.01"')}<label>Medio${sel('pm',['Efectivo','Transferencia'])}</label></div>
+  <div class="acts" style="justify-content:flex-start"><button class="b p" onclick="payDebt('${id}')">Registrar pago</button>${n?`<a class="b" style="text-decoration:none" target="_blank" href="https://wa.me/${n}?text=${msg}">Cobrar por WhatsApp</a>`:''}<button class="b" onclick="newCust(0,'${id}')">Editar datos</button></div>
+  <h3>Movimientos</h3>${h.map(x=>`<div class="line"><span>${fmtD(x.d)} · ${x.t}</span><b class="${x.v<0?'':'m'}">${money(Math.abs(x.v))}</b></div>`).join('')||'<p class="m">Sin movimientos.</p>'}
+  <div class="acts"><button class="b" onclick="closeM();Custs()">Cerrar</button></div>`);
+}
+const fmtD=d=>new Date(d+'T12:00:00').toLocaleDateString('es-UY');
+async function payDebt(id){const f='pay_'+id,amount=+gv(f,'amount');if(!(amount>0))return toast('Escribe el monto');
+  const{error}=await sb.from('payments').insert({pay_date:today(),customer_id:id,amount,method:$('#pm').value});if(error)return toast(error.message);
+  localStorage.removeItem('dd:'+f);toast('Pago registrado ✓');custView(id)}
+async function Cash(d=today()){
+  $('#main').innerHTML='<p class="m">Cargando…</p>';
+  const[a,b,c,e]=await Promise.all([sb.from('sales').select('*').eq('sale_date',d).eq('status','ok'),sb.from('payments').select('*').eq('pay_date',d),sb.from('cash_moves').select('*').eq('move_date',d).order('created_at'),sb.from('sales').select('*').eq('settled',false).in('payment',['Débito','Crédito']).eq('status','ok').order('credit_date')]);
+  const S=a.data||[],B=b.data||[],C=c.data||[],by=m=>sum(S.filter(x=>x.payment===m),'total'),pc=m=>sum(B.filter(x=>x.method===m),'amount'),
+  mv=(k,m)=>sum(C.filter(x=>x.kind===k&&x.method===m),'amount'),net=m=>by(m)+pc(m)+mv('ingreso',m)-mv('egreso',m),
+  card=m=>sum(S.filter(x=>x.payment===m),'total')-sum(S.filter(x=>x.payment===m),'fee'),f='mv';
+  $('#main').innerHTML=`<h1>Caja</h1><label style="max-width:220px">Fecha<input type="date" value="${d}" onchange="Cash(this.value)"></label>
+  <section class="hero"><small>Efectivo del día</small><div class="big">${money(net('Efectivo'))}</div><small>Ventas + cobros de fiado + ingresos − gastos, en efectivo</small></section>
+  <div class="card"><div class="line"><span>Transferencias</span><b>${money(net('Transferencia'))}</b></div><div class="line"><span>Débito (neto de comisión)</span><b>${money(card('Débito'))}</b></div><div class="line"><span>Crédito (neto de comisión)</span><b>${money(card('Crédito'))}</b></div>
+  <div class="line"><span>Fiado del día (por cobrar)</span><b>${money(by('Fiado'))}</b></div><div class="line"><span>Gastos del día</span><b>${money(sum(C.filter(x=>x.kind==='egreso'),'amount'))}</b></div></div>
+  <div class="card"><h2>Registrar movimiento</h2><div class="g2"><label>Tipo${sel('mk',['egreso','ingreso'])}</label><label>Medio${sel('mm',['Efectivo','Transferencia'])}</label>${ff(f,'concept','Concepto')}${ff(f,'amount','Monto ($)','number','step="0.01"')}</div><button class="b p" onclick="addMove('${d}')">Guardar movimiento</button>
+  ${C.map(x=>`<div class="line"><span>${x.kind==='egreso'?'Gasto':'Ingreso'} · ${esc(x.concept)} <small class="m">${x.method}</small></span><span>${money(x.amount)} <button class="b sm r" onclick="delMove('${x.id}','${d}')">✕</button></span></div>`).join('')}</div>
+  <div class="card"><h2>Tarjetas por acreditar</h2>${(e.data||[]).map(x=>`<div class="line"><span>${x.payment} · ${fmtD(x.sale_date)} <small class="m">llega ${x.credit_date?fmtD(x.credit_date):'—'}</small></span><span>${money(x.total-x.fee)} <button class="b sm" onclick="settle('${x.id}','${d}')">Ya llegó</button></span></div>`).join('')||'<p class="m">Nada pendiente.</p>'}</div>`;
+}
+async function addMove(d){const amount=+gv('mv','amount');if(!(amount>0))return toast('Escribe el monto');
+  const{error}=await sb.from('cash_moves').insert({move_date:d,kind:$('#mk').value,concept:gv('mv','concept'),amount,method:$('#mm').value});if(error)return toast(error.message);localStorage.removeItem('dd:mv');Cash(d);toast('Guardado ✓')}
+async function delMove(id,d){if(confirm('¿Borrar este movimiento?')){await sb.from('cash_moves').delete().eq('id',id);Cash(d)}}
+async function settle(id,d){await sb.from('sales').update({settled:true}).eq('id',id);Cash(d)}
 boot();
 </script>
 </body>
